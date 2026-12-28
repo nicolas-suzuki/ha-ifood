@@ -128,9 +128,25 @@ def main() -> None:
     print("ok")
 
 
+def check_delivers_home() -> None:
+    def at(lat, lon):
+        return {"delivery": {"address": {"coordinates": {"latitude": lat, "longitude": lon}}}}
+
+    # 0.001 grau de latitude = ~111 m
+    assert logic.delivers_home(at(10.0, 20.0), 10.0, 20.0, 100) is True
+    assert logic.delivers_home(at(10.0015, 20.0), 10.0, 20.0, 50) is True  # ~167 m: mínimo de 200 m
+    assert logic.delivers_home(at(10.002, 20.0), 10.0, 20.0, 100) is False  # ~222 m
+    assert logic.delivers_home(at(10.002, 20.0), 10.0, 20.0, 300) is True  # zona maior que o mínimo
+    assert logic.delivers_home(at(10.0, 20.0), None, None, None) is None  # sem zone.home
+    assert logic.delivers_home({"delivery": {}}, 10.0, 20.0, 100) is None  # sem coordenadas
+    assert logic.delivers_home({}, 10.0, 20.0, 100) is None
+
+
 def test_logic() -> None:
     main()
+    check_delivers_home()
 
 
 if __name__ == "__main__":
-    main()
+    test_logic()
+    print("delivers_home ok")

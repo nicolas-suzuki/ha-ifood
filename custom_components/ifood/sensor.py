@@ -52,6 +52,7 @@ def _active_attrs(d: dict[str, Any]) -> dict[str, Any]:
         return {"pedidos_em_andamento": 0}
     return {
         **logic.summary(order),
+        "entrega_em_casa": d["at_home"].get(order["id"]),
         "pedidos_em_andamento": len(d["active"]),
         "linha_do_tempo": _timeline(d, order),
         "rastreio": (d["details"].get(order["id"]) or {}).get("tracking"),
@@ -156,7 +157,9 @@ SENSORS: tuple[IfoodSensorDescription, ...] = (
         name="Último pedido",
         icon="mdi:food",
         value_fn=lambda d: (_last(d).get("merchant") or {}).get("name") if _last(d) else None,
-        attrs_fn=lambda d: logic.summary(_last(d)) if _last(d) else {},
+        attrs_fn=lambda d: (
+            {**logic.summary(_last(d)), "entrega_em_casa": d["at_home"].get(_last(d)["id"])} if _last(d) else {}
+        ),
     ),
     IfoodSensorDescription(
         key="ultimo_pedido_data",

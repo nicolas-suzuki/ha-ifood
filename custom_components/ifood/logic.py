@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from collections import Counter
 from datetime import datetime, timedelta
 from typing import Any
@@ -279,6 +280,28 @@ def club_info(me: dict[str, Any]) -> dict[str, Any]:
         "pedidos_por_semana": kv.get("freq_ifood_weekly"),
         "pedidos_por_mes": kv.get("freq_fd_monthly"),
     }
+
+
+# ---------- endereço ----------
+
+# O pino do endereço pode cair fora de uma zone.home pequena: nunca usar menos que isto.
+HOME_MIN_RADIUS_M = 200
+
+
+def delivers_home(order: dict[str, Any], lat: Any, lon: Any, radius_m: Any) -> bool | None:
+    """O endereço de entrega do pedido é em casa? None quando não dá para saber."""
+    c = ((order.get("delivery") or {}).get("address") or {}).get("coordinates") or {}
+    olat, olon = c.get("latitude"), c.get("longitude")
+    if not all(isinstance(v, (int, float)) for v in (olat, olon, lat, lon)):
+        return None
+    p1, p2 = math.radians(lat), math.radians(olat)
+    a = (
+        math.sin((p2 - p1) / 2) ** 2
+        + math.cos(p1) * math.cos(p2) * math.sin(math.radians(olon - lon) / 2) ** 2
+    )
+    meters = 2 * 6_371_000 * math.asin(math.sqrt(a))
+    radius = radius_m if isinstance(radius_m, (int, float)) else 0
+    return meters <= max(radius, HOME_MIN_RADIUS_M)
 
 
 # ---------- lojas ----------

@@ -122,7 +122,14 @@ class IfoodDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._active_ids = {o["id"] for o in active}
         await self._fetch_extras(orders)
         self._primed = True
+        home = self.hass.states.get("zone.home")
+        zone = home.attributes if home else {}
+        at_home = {
+            o["id"]: logic.delivers_home(o, zone.get("latitude"), zone.get("longitude"), zone.get("radius"))
+            for o in orders
+        }
         return {
+            "at_home": at_home,
             "account": self._account,
             "addresses": self._addresses,
             "orders": orders,
