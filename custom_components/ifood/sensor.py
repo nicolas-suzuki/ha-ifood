@@ -54,6 +54,9 @@ def _active_attrs(d: dict[str, Any]) -> dict[str, Any]:
         **logic.summary(order),
         "pedidos_em_andamento": len(d["active"]),
         "linha_do_tempo": _timeline(d, order),
+        "paradas_ate_a_entrega": logic.stops_to_delivery(
+            (d["details"].get(order["id"]) or {}).get("events") or []
+        ),
         "rastreio": (d["details"].get(order["id"]) or {}).get("tracking"),
     }
 

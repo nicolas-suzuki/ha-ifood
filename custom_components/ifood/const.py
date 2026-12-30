@@ -55,6 +55,9 @@ STATUS_PT = {
     "DELIVERY_REQUEST_IN_PROGRESS": "Entrega em andamento",
     "DELIVERY_REQUEST_COMPLETED": "Entrega finalizada",
     "CHAT_MERCHANT_ENABLED": "Chat com a loja liberado",
+    "ARRIVED": "Entregador chegou",
+    "LATE_DELIVERY": "Entrega atrasada",
+    "OPS_ORDER_LATE_NEW_ESTIMATED_TIME": "Nova previsão de entrega",
 }
 
 # Eventos de bastidor que não valem notificação.

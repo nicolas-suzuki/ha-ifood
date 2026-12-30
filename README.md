@@ -121,11 +121,11 @@ Pronto. Os dados aparecem em alguns segundos.
 
 | Entidade | O quê |
 |---|---|
-| `sensor.ifood_pedido_em_andamento` | status em português ou "Nenhum". Atributos: restaurante, itens, total, previsão, código de entrega, linha do tempo, rastreio |
+| `sensor.ifood_pedido_em_andamento` | status em português ou "Nenhum". Atributos: restaurante, itens, total, previsão, código de entrega, linha do tempo, rastreio, entregador (nome), taxas extras, paradas até a entrega |
 | `sensor.ifood_previsao_de_entrega` | horário previsto de chegada |
 | `sensor.ifood_codigo_de_entrega` | código que o entregador pede na porta |
 | `binary_sensor.ifood_pedido_aberto` | ligado enquanto há pedido em andamento |
-| `sensor.ifood_ultimo_pedido` | restaurante do último pedido (+ detalhes nos atributos) |
+| `sensor.ifood_ultimo_pedido` | restaurante do último pedido (+ detalhes nos atributos, incluindo o entregador e as taxas extras) |
 | `sensor.ifood_data_do_ultimo_pedido`, `sensor.ifood_valor_do_ultimo_pedido` | |
 | `sensor.ifood_gasto_no_mes`, `sensor.ifood_pedidos_no_mes` | só pedidos concluídos |
 | `sensor.ifood_gasto_nos_ultimos_7_dias`, `sensor.ifood_pedidos_nos_ultimos_7_dias` | janela móvel de 7 dias |
