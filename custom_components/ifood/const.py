@@ -57,6 +57,25 @@ STATUS_PT = {
     "CHAT_MERCHANT_ENABLED": "Chat com a loja liberado",
 }
 
+# Códigos internos que só poluem a linha do tempo; a maioria repete um passo já traduzido.
+TIMELINE_HIDDEN = {
+    "NUPAY_CREATED",
+    "ENABLE_TIP",
+    "DELIVERY_CREATED",
+    "DELIVERY_GROUP_ASSIGNED",
+    "DELIVERY_ACCEPTED",
+    "DELIVERY_GOING_TO_ORIGIN",
+    "DELIVERY_ARRIVED_AT_ORIGIN",
+    "DELIVERY_COLLECTED",
+    "DELIVERY_GOING_TO_DESTINATION",
+    "CHAT_DRIVER_ENABLED",
+    "CHAT_MERCHANT_CREATED",
+    "DELIVERY_NEAR_DESTINATION",  # chega a sair na coleta: "perto" enganaria
+    "DELIVERY_ARRIVED_AT_DESTINATION",
+    "DELIVERY_LATE",
+    "ORDER_LATE",
+}
+
 # Eventos de bastidor que não valem notificação.
 SILENT_EVENTS = {
     "CREATED",  # PLACED chega 3 s depois e é o "pedido enviado"

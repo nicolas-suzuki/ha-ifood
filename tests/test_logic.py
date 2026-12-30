@@ -125,6 +125,8 @@ def main() -> None:
     assert logic.shifts_text([{"dayOfWeek": "MONDAY", "start": "10:30:00", "duration": 240},
                               {"dayOfWeek": "MONDAY", "start": "18:00:00", "duration": 360}]) == {
         "seg": "10:30–14:30, 18:00–00:00"}
+    kept = logic.visible_events([{"value": "ENABLE_TIP"}, {"value": "NOVO_CODIGO"}])
+    assert [e["value"] for e in kept] == ["NOVO_CODIGO"]
     print("ok")
 
 

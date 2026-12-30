@@ -6,7 +6,7 @@ from collections import Counter
 from datetime import datetime, timedelta
 from typing import Any
 
-from .const import FINAL_STATUSES, LOGO_URL, STATUS_PT
+from .const import FINAL_STATUSES, LOGO_URL, STATUS_PT, TIMELINE_HIDDEN
 
 
 def money(value: Any) -> float | None:
@@ -86,6 +86,11 @@ def payment_text(order: dict[str, Any]) -> str | None:
     brand = (m.get("brand") or {}).get("description")
     base = wallet or (m.get("method") or {}).get("description")
     return f"{base} ({brand})" if base and brand and brand != base else base or brand
+
+
+def visible_events(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Os eventos que entram na linha do tempo."""
+    return [e for e in events if e.get("value") not in TIMELINE_HIDDEN]
 
 
 def summary(order: dict[str, Any]) -> dict[str, Any]:
