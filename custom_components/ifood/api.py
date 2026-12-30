@@ -15,12 +15,16 @@ from typing import Any
 
 import aiohttp
 
+from .const import LOGGER
+
 BASE_URL = "https://marketplace.ifood.com.br"
 # Cupons e loja ao vivo: o site-api roteia para cá (marketplace devolve 404).
 CW_URL = "https://cw-marketplace.ifood.com.br"
 # Carteira/cartões: exige X-Ifood-Device-Payment-Secret (cookie x-ifood-device-payment-<hash>).
 PAYMENT_URL = "https://payment.ifood.com.br"
 APP_VERSION = "9.182.2"
+# Endereços já avisados de 403 (zera ao reiniciar o HA).
+_WARNED_403: set[str] = set()
 USER_AGENT = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36"
@@ -131,6 +135,12 @@ class IfoodApiClient:
                 headers={**self._headers(auth), **(headers or {})},
                 timeout=aiohttp.ClientTimeout(total=20),
             ) as resp:
+                if resp.status == 403 and base == CW_URL:
+                    # Este host recusa mesmo com token recém-renovado: não é login expirado.
+                    if path not in _WARNED_403:
+                        _WARNED_403.add(path)
+                        LOGGER.warning("403 from cw-marketplace on %s, keeping the session", path)
+                    raise IfoodApiError(f"403 em {path}")
                 if resp.status in (401, 403):
                     raise IfoodApiAuthenticationError(f"{resp.status} em {path}")
                 if resp.status == 429:
