@@ -7,7 +7,7 @@ from collections import Counter
 from datetime import datetime, timedelta
 from typing import Any
 
-from .const import FINAL_STATUSES, LOGO_URL, STATUS_PT
+from .const import FINAL_STATUSES, LOGO_URL, STATUS_PT, TIMELINE_HIDDEN
 
 
 def money(value: Any) -> float | None:
@@ -89,6 +89,37 @@ def payment_text(order: dict[str, Any]) -> str | None:
     return f"{base} ({brand})" if base and brand and brand != base else base or brand
 
 
+def courier_name(order: dict[str, Any]) -> str | None:
+    """Nome do entregador; vazio antes de um ser designado."""
+    return ((order.get("delivery") or {}).get("driver") or {}).get("name") or None
+
+
+def fees_text(order: dict[str, Any]) -> list[str]:
+    """['Taxa de serviço: R$ 2,19', ...], como o iFood as nomeia."""
+    out = []
+    for fee in order.get("fees") or []:
+        value = money((fee.get("amount") or {}).get("value"))
+        if value:
+            name = fee.get("title") or fee.get("description") or fee.get("type") or "Taxa"
+            out.append(f"{name}: R$ {value:.2f}".replace(".", ","))
+    return out
+
+
+def visible_events(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Os eventos que entram na linha do tempo."""
+    return [e for e in events if e.get("value") not in TIMELINE_HIDDEN]
+
+
+def stops_to_delivery(events: list[dict[str, Any]]) -> int | None:
+    """Paradas até a entrega, do evento mais novo que informa isso."""
+    found = [
+        (str(e.get("timestamp") or ""), e["metadata"]["stopsToDelivery"])
+        for e in events
+        if isinstance((e.get("metadata") or {}).get("stopsToDelivery"), int)
+    ]
+    return max(found, key=lambda f: f[0])[1] if found else None
+
+
 def summary(order: dict[str, Any]) -> dict[str, Any]:
     """Resumo pt-BR de um pedido para atributos e eventos."""
     merchant = order.get("merchant") or {}
@@ -117,6 +148,8 @@ def summary(order: dict[str, Any]) -> dict[str, Any]:
         "desconto": discount(order),
         "total": total(order),
         "pagamento": payment_text(order),
+        "taxas": fees_text(order),
+        "entregador": courier_name(order),
         "entrega_por": (
             ((order.get("deliveryOperation") or {}).get("executions") or [{}])[0]
             .get("deliveryParameters", {})

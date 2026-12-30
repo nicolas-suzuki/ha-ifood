@@ -39,7 +39,7 @@ def _last(d: dict[str, Any]) -> dict[str, Any] | None:
 
 def _timeline(d: dict[str, Any], order: dict[str, Any]) -> list[str]:
     out = []
-    for ev in (d["details"].get(order["id"]) or {}).get("events") or []:
+    for ev in logic.visible_events((d["details"].get(order["id"]) or {}).get("events") or []):
         dt = logic.parse_dt(ev.get("timestamp"))
         hora = dt_util.as_local(dt).strftime("%H:%M") if dt else "--:--"
         out.append(f"{hora} {logic.status_pt(ev.get('value'))}")
@@ -55,6 +55,9 @@ def _active_attrs(d: dict[str, Any]) -> dict[str, Any]:
         "entrega_em_casa": d["at_home"].get(order["id"]),
         "pedidos_em_andamento": len(d["active"]),
         "linha_do_tempo": _timeline(d, order),
+        "paradas_ate_a_entrega": logic.stops_to_delivery(
+            (d["details"].get(order["id"]) or {}).get("events") or []
+        ),
         "rastreio": (d["details"].get(order["id"]) or {}).get("tracking"),
     }
 

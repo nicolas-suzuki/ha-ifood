@@ -125,6 +125,20 @@ def main() -> None:
     assert logic.shifts_text([{"dayOfWeek": "MONDAY", "start": "10:30:00", "duration": 240},
                               {"dayOfWeek": "MONDAY", "start": "18:00:00", "duration": 360}]) == {
         "seg": "10:30–14:30, 18:00–00:00"}
+    o = order("o-0006", "2026-11-17T12:00:00-03:00")
+    assert logic.summary(o)["entregador"] is None and logic.summary(o)["taxas"] == []
+    o["delivery"]["driver"] = {"name": "Fulano"}
+    o["fees"] = [{"title": "Taxa de serviço", "amount": {"value": 219}}, {"title": "Zero", "amount": {"value": 0}}]
+    assert logic.summary(o)["entregador"] == "Fulano"
+    assert logic.summary(o)["taxas"] == ["Taxa de serviço: R$ 2,19"]
+    assert logic.stops_to_delivery([{"timestamp": "1", "metadata": None}]) is None
+    assert logic.stops_to_delivery([
+        {"timestamp": "2026-11-17T12:05:00Z", "metadata": {"stopsToDelivery": 0}},
+        {"timestamp": "2026-11-17T12:01:00Z", "metadata": {"stopsToDelivery": 2}},
+    ]) == 0
+    assert logic.status_pt("ARRIVED") == "Entregador chegou"
+    kept = logic.visible_events([{"value": "ENABLE_TIP"}, {"value": "NOVO_CODIGO"}])
+    assert [e["value"] for e in kept] == ["NOVO_CODIGO"]
     print("ok")
 
 

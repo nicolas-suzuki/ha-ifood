@@ -40,9 +40,9 @@ Opcionais vistos: `X-Ifood-Session-Id`, `account_id`, `x-ifood-user-id`.
 
 | Rota | Resposta |
 |---|---|
-| `GET /v4/customers/me/orders?page=N&size=M` | lista (mais novo primeiro). Campos: `id, orderNumber, createdAt, closedAt, lastStatus, details{mode,scheduled}, delivery{address, estimatedTimeOfArrival{deliversAt,deliversEndAt}}, merchant{id,name,logo,type}, payments{methods[],total{value}}, bag{items[],subTotal,deliveryFee,total{value,valueWithDiscount},benefits[]}, fees[], verificationCodes[{name:DELIVERY_CODE,value}], deliveryOperation{executions[{lastState, deliveryParameters{logisticProvider}}]}, origin{platform,appVersion}`. Valores em centavos. Histórico visto: ~6 meses |
+| `GET /v4/customers/me/orders?page=N&size=M` | lista (mais novo primeiro). Campos: `id, orderNumber, createdAt, closedAt, lastStatus, details{mode,scheduled}, delivery{address, estimatedTimeOfArrival{deliversAt,deliversEndAt}}, merchant{id,name,logo,type}, payments{methods[],total{value}}, bag{items[],subTotal,deliveryFee,total{value,valueWithDiscount},benefits[]}, fees[], verificationCodes[{name:DELIVERY_CODE,value}], deliveryOperation{executions[{lastState, deliveryParameters{logisticProvider}}]}, origin{platform,appVersion}`. Valores em centavos. Histórico visto: ~6 meses. Os pedidos trazem ainda `delivery.driver{id, name, photoUrl, modal, isSuperDriver}` e `fees[]{id, type, title, description, amount{value}}` |
 | `GET /v3/customers/me/orders/{id}` | mesmo formato, 1 pedido |
-| `GET /v1/customers/me/orders/{id}/events` | timeline `[{eventId, timestamp, value, metadata}]` |
+| `GET /v1/customers/me/orders/{id}/events` | timeline `[{eventId, timestamp, value, metadata}]`; `metadata.stopsToDelivery` (int) em eventos da entrega |
 | `GET /v1/customers/me/orders/{id}/tracking` | rastreio do entregador; **404 quando a entrega é da loja** (`logisticProvider: MERCHANT`). Formato com entregador iFood não capturado ainda |
 | `GET /v1/customers/me/orders/{id}/fallback` | detalhe alternativo |
 | `GET /v1/customers/me/orders/{id}/reorder?lat=&lon=` | carrinho para repetir |
@@ -63,7 +63,7 @@ Timeline real de um pedido com entrega da loja:
 DELIVERY_REQUEST_CREATED → DISPATCHED → DELIVERY_REQUEST_IN_PROGRESS → RECEIVED_BY_CUSTOMER → CONCLUDED →
 DELIVERY_REQUEST_COMPLETED`.
 
-Do bundle (logística iFood, não visto ao vivo): `ASSIGN_DRIVER, GOING_TO_ORIGIN, ARRIVED_AT_ORIGIN, COLLECTED,
+Da logística iFood (`ASSIGN_DRIVER, GOING_TO_ORIGIN, ARRIVED_AT_ORIGIN, GOING_TO_DESTINATION` e `COLLECTED` já vistos ao vivo): `ASSIGN_DRIVER, GOING_TO_ORIGIN, ARRIVED_AT_ORIGIN, COLLECTED,
 GOING_TO_DESTINATION, ARRIVED_AT_DESTINATION, ORDER_PICKUP, DELIVERED`.
 
 ## Rodada 2: inventário completo (77 páginas, 115 chunks)
